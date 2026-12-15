@@ -39,3 +39,17 @@ Peer agents can be null and roles can be absent. Check pointers in Go
 and use optional chaining in TypeScript. CLI targets include pane IDs
 such as `%21` and `lab/%21`. Steering notes travel via stdin, including
 literal `-` and text beginning with flags.
+
+## Development and releases
+
+On Linux with Go 1.26+, Node 20+ and Bun, run `npm ci`, `npm run typecheck`,
+`npm test` and `bash test/consumer.sh`. Tests install a pinned Kit CLI into
+temporary directories and use isolated homes.
+
+Configure npm trusted publishing for hev/kit-typescript, release.yml and
+the npm environment. Confirm scope ownership and initial package setup.
+Require environment approval, restrict deployments to protected v1.* tags
+and protect main. Review the version and lockfile on main, then tag the
+reviewed commit v1.X.Y. Manually run Publish on that tag with a runner
+providing npm 11.5.1+ for OIDC. CI and version checks precede publication.
+Pushes alone never publish.

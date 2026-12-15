@@ -1,0 +1,31 @@
+name: Publish
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  publish:
+    needs: ci
+    if: github.ref_type == 'tag' && github.ref_protected
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Verify protected tag, main ancestry and package version
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v1\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          git merge-base --is-ancestor HEAD origin/main
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+          test "$(npm pkg get name)" = '"@hevmind/kit-client"'
+      - run: npm publish --ignore-scripts --access public --provenance
